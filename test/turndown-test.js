@@ -178,3 +178,13 @@ test('remove elements are overridden by keep', function (t) {
     'Hello <del>world</del><ins>World</ins>'
   )
 })
+
+test('long whitespace runs are trimmed without rescanning', function (t) {
+  t.plan(1)
+  var turndownService = new TurndownService()
+  var input = '<pre>' + Array(100001).join(' ') + 'x</pre>'
+  var start = Date.now()
+  turndownService.turndown(input)
+  var elapsed = Date.now() - start
+  t.ok(elapsed < 1000, 'trimmed in ' + elapsed + 'ms')
+})
