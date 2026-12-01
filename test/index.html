@@ -267,6 +267,30 @@ link")</pre>
   <pre class="expected">[Some \[text\]](http://example.com/code)</pre>
 </div>
 
+<div class="case" data-name="linked image inside a block wrapper">
+  <div class="input"><figure><a href="/full"><div><picture><img src="/thumb" alt="Map"></picture></div></a></figure></div>
+  <pre class="expected">[![Map](/thumb)](/full)</pre>
+</div>
+
+<div class="case" data-name="referenced block-wrapped image in a quote" data-options='{"linkStyle": "referenced"}'>
+  <div class="input"><blockquote><figure><a href="/full"><div><img src="/thumb" alt="Map"><div><svg></svg></div></div></a></figure></blockquote></div>
+  <pre class="expected">&gt; [![Map](/thumb)][1]
+
+[1]: /full</pre>
+</div>
+
+<div class="case" data-name="link with a line break inside its block wrapper">
+  <div class="input"><a href="/info"><div>first<br>second</div></a></div>
+  <pre class="expected">[first&#32;&#32;
+second](/info)</pre>
+</div>
+
+<div class="case" data-name="link ending in an explicit line break">
+  <div class="input"><a href="/info">first<br></a></div>
+  <pre class="expected">[first&#32;&#32;
+](/info)</pre>
+</div>
+
 <div class="case" data-name="a reference" data-options='{"linkStyle": "referenced"}'>
   <div class="input"><a href="http://example.com">Reference link</a></div>
   <pre class="expected">[Reference link][1]
