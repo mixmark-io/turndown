@@ -170,7 +170,14 @@ function postProcess (output) {
     }
   })
 
-  return output.join('').replace(/^[\t\r\n]+/, '').replace(/[\t\r\n\s]+$/, '')
+  const result = output.join('').replace(/^[\t\r\n]+/, '')
+
+  // Trim trailing whitespace without the end-anchored regexp, which is
+  // quadratic on long whitespace runs followed by non-whitespace.
+  let end = result.length
+  while (end > 0 && /\s/.test(result.charAt(end - 1))) end--
+
+  return result.slice(0, end)
 }
 
 /**
