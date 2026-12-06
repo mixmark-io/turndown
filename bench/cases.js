@@ -95,5 +95,6 @@ module.exports = [
   { group: 'stress', name: 'escape-2k', description: '2,000 paragraphs full of Markdown syntax', html: times(2000, function (i) { return '<p>1. *a* _b_ **c** [d](e) # f - g + h &gt; i `j` ~~k~~ ' + text(i, 4) + ' 2) _l_</p>' }) },
 
   { group: 'crafted', name: 'pre-ws-20k', description: '<pre> with 20,000 spaces between two letters', html: '<pre>a' + ' '.repeat(20000) + 'b</pre>' },
-  { group: 'crafted', name: 'nbsp-20k', description: '<p> with 20,000 &nbsp; between two letters', html: '<p>a' + '&nbsp;'.repeat(20000) + 'b</p>' }
+  { group: 'crafted', name: 'nbsp-20k', description: '<p> with 20,000 &nbsp; between two letters', html: '<p>a' + '&nbsp;'.repeat(20000) + 'b</p>' },
+  { group: 'crafted', name: 'code-br-20k', description: '<code> with a leading <br> and 20,000 letters', html: '<p>x<code><br>' + 'a'.repeat(20000) + '</code></p>' }
 ]
