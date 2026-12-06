@@ -1,6 +1,6 @@
 import COMMONMARK_RULES from './commonmark-rules'
 import Rules from './rules'
-import { escapeMarkdown, extend, trimLeadingNewlines, trimTrailingNewlines } from './utilities'
+import { escapeMarkdown, extend, trimLeadingNewlines, trimMatching, trimTrailingNewlines } from './utilities'
 import RootNode from './root-node'
 import Node from './node'
 const reduce = Array.prototype.reduce
@@ -170,7 +170,7 @@ function postProcess (output) {
     }
   })
 
-  return output.join('').replace(/^[\t\r\n]+/, '').replace(/[\t\r\n\s]+$/, '')
+  return trimMatching(output.join(''), /[\t\r\n]/, /\s/)
 }
 
 /**

@@ -234,7 +234,13 @@ rules.code = {
     if (!content) return ''
     content = content.replace(/\r?\n|\r/g, ' ')
 
-    const extraSpace = /^`|^ .*?[^ ].* $|`$/.test(content) ? ' ' : ''
+    // A backtick at either end would merge with the delimiter, and readers strip
+    // one space from both ends of a code span unless it is all spaces
+    const first = content.charAt(0)
+    const last = content.charAt(content.length - 1)
+    const needsPadding = first === '`' || last === '`' ||
+      (first === ' ' && last === ' ' && /[^ ]/.test(content))
+    const extraSpace = needsPadding ? ' ' : ''
     let delimiter = '`'
     const matches = content.match(/`+/gm) || []
     while (matches.indexOf(delimiter) !== -1) delimiter = delimiter + '`'
