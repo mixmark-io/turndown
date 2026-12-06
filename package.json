@@ -13,7 +13,7 @@
     "./lib/turndown.umd.js": "./lib/turndown.browser.umd.js"
   },
   "dependencies": {
-    "@mixmark-io/domino": "^2.2.0"
+    "@mixmark-io/domino": "^2.3.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
