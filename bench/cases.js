@@ -1,12 +1,16 @@
 'use strict'
 
-// Deterministic synthetic inputs, in three groups:
+// Deterministic synthetic inputs, in four groups:
 //
 // - typical:  what most users convert (snippets, short documents, articles).
 //             A change must not make these slower.
 // - reported: shapes from performance reports (large documents such as RFCs,
 //             one element with very many children, see #536).
 // - stress:   other large inputs, each stressing a different code path.
+// - crafted:  inputs shaped to make a regexp backtrack, such as a long run of
+//             whitespace inside the output (see #543). Rare in real documents:
+//             conversion time must stay linear on them, but they are not
+//             a target for tuning.
 
 const WORDS = (
   'lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod ' +
@@ -88,5 +92,8 @@ module.exports = [
   { group: 'stress', name: 'email-2k', description: 'layout tables, 2,000 rows', html: email(2000) },
   { group: 'stress', name: 'deep-500', description: '500 nested <div> elements', html: nested(500) },
   { group: 'stress', name: 'pre-20k', description: 'code block with 20,000 lines', html: '<pre><code>' + times(20000, function (i) { return 'let x' + i + ' = ' + i + ' // ' + text(i, 4) + '\n' }) + '</code></pre>' },
-  { group: 'stress', name: 'escape-2k', description: '2,000 paragraphs full of Markdown syntax', html: times(2000, function (i) { return '<p>1. *a* _b_ **c** [d](e) # f - g + h &gt; i `j` ~~k~~ ' + text(i, 4) + ' 2) _l_</p>' }) }
+  { group: 'stress', name: 'escape-2k', description: '2,000 paragraphs full of Markdown syntax', html: times(2000, function (i) { return '<p>1. *a* _b_ **c** [d](e) # f - g + h &gt; i `j` ~~k~~ ' + text(i, 4) + ' 2) _l_</p>' }) },
+
+  { group: 'crafted', name: 'pre-ws-20k', description: '<pre> with 20,000 spaces between two letters', html: '<pre>a' + ' '.repeat(20000) + 'b</pre>' },
+  { group: 'crafted', name: 'nbsp-20k', description: '<p> with 20,000 &nbsp; between two letters', html: '<p>a' + '&nbsp;'.repeat(20000) + 'b</p>' }
 ]

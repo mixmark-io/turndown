@@ -12,19 +12,44 @@ export function repeat (character, count) {
   return Array(count + 1).join(character)
 }
 
+// charRegExp: tests one character (a UTF-16 code unit), without the g or y flag
+
+// Index of the first character that charRegExp doesn't match,
+// or `end` (default string.length) if all characters before it match
+function indexOfFirstNotMatching (string, charRegExp, end) {
+  if (end === undefined) end = string.length
+  let index = 0
+  while (index < end && charRegExp.test(string.charAt(index))) index++
+  return index
+}
+
+// Index after the last character that charRegExp doesn't match,
+// or `start` (default 0) if all characters from it on match.
+// Scans from the end to avoid the match-at-end regexp bottleneck, see #370
+function indexAfterLastNotMatching (string, charRegExp, start) {
+  if (start === undefined) start = 0
+  let index = string.length
+  while (index > start && charRegExp.test(string.charAt(index - 1))) index--
+  return index
+}
+
+export function trimMatching (string, leadingCharRegExp, trailingCharRegExp) {
+  const start = indexOfFirstNotMatching(string, leadingCharRegExp)
+  return string.substring(start, indexAfterLastNotMatching(string, trailingCharRegExp, start))
+}
+
+const NEWLINE = /\n/
+
 export function trimLeadingNewlines (string) {
-  return string.replace(/^\n*/, '')
+  return string.substring(indexOfFirstNotMatching(string, NEWLINE))
 }
 
 export function trimTrailingNewlines (string) {
-  // avoid match-at-end regexp bottleneck, see #370
-  let indexEnd = string.length
-  while (indexEnd > 0 && string[indexEnd - 1] === '\n') indexEnd--
-  return string.substring(0, indexEnd)
+  return string.substring(0, indexAfterLastNotMatching(string, NEWLINE))
 }
 
 export function trimNewlines (string) {
-  return trimTrailingNewlines(trimLeadingNewlines(string))
+  return trimMatching(string, NEWLINE, NEWLINE)
 }
 
 export var blockElements = [
