@@ -70,7 +70,7 @@ rules.listItem = {
     }
     const isParagraph = /\n$/.test(content)
     content = trimNewlines(content) + (isParagraph ? '\n' : '')
-    content = content.replace(/\n/gm, '\n' + ' '.repeat(prefix.length)) // indent
+    content = content.replace(/\n/gm, '\n' + repeat(' ', prefix.length)) // indent
     return (
       prefix + content + (node.nextSibling ? '\n' : '')
     )
