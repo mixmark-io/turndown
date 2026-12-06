@@ -31,6 +31,12 @@ it imposes an inherent security risk. We recommend upgrading to version 7, which
 [domino](https://github.com/mixmark-io/domino) that doesn't even support executing scripts nor
 downloading external resources.
 
+Converting untrusted input also costs CPU time and memory, which grow with the size of the input.
+Turndown processes the document recursively, once per level of nesting. When standalone Turndown
+parses a string, Domino (2.3.0 and later) stops nesting at 512 levels, like Chrome. A DOM tree
+passed in directly is not limited this way, and a very deep tree makes `turndown()` throw.
+For untrusted input, limit its size and catch errors thrown by `turndown()`.
+
 ## Reporting a Vulnerability
 
 If you've found a vulnerability, please report it to disclosure@orchitech.cz and we'll get back to you.
