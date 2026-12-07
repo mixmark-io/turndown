@@ -1,4 +1,4 @@
-import { escapeMarkdown, repeat, trimNewlines } from './utilities'
+import { escapeMarkdown, repeat, trimLeadingNewlines, trimNewlines, trimTrailingNewlines } from './utilities'
 
 const rules = {}
 
@@ -153,7 +153,7 @@ rules.inlineLink = {
     const href = escapeLinkDestination(node.getAttribute('href'))
     const title = escapeLinkTitle(cleanAttribute(node.getAttribute('title')))
     const titlePart = title ? ' "' + title + '"' : ''
-    return '[' + content + '](' + href + titlePart + ')'
+    return '[' + trimLinkPadding(content) + '](' + href + titlePart + ')'
   }
 }
 
@@ -173,6 +173,7 @@ rules.referenceLink = {
     let replacement
     let reference
 
+    content = trimLinkPadding(content)
     switch (options.linkReferenceStyle) {
       case 'collapsed':
         replacement = '[' + content + '][]'
@@ -259,6 +260,13 @@ rules.image = {
     const titlePart = title ? ' "' + escapeLinkTitle(title) + '"' : ''
     return src ? '![' + alt + ']' + '(' + src + titlePart + ')' : ''
   }
+}
+
+function trimLinkPadding (content) {
+  // Block children add blank lines that would split the Markdown link label.
+  if (content.slice(0, 2) === '\n\n') content = trimLeadingNewlines(content)
+  if (content.slice(-2) === '\n\n') content = trimTrailingNewlines(content)
+  return content
 }
 
 function cleanAttribute (attribute) {
