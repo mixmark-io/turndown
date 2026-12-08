@@ -12,10 +12,23 @@ function isBlank (node) {
   return (
     !isVoid(node) &&
     !isMeaningfulWhenBlank(node) &&
-    /^\s*$/i.test(node.textContent) &&
+    (node.nodeType === 1 ? hasOnlyWhitespaceText(node) : /^\s*$/i.test(node.textContent)) &&
     !hasVoid(node) &&
     !hasMeaningfulWhenBlank(node)
   )
+}
+
+// Same as /^\s*$/.test(node.textContent) for an element, but stops at the
+// first text node with non-whitespace content instead of reading all the text
+function hasOnlyWhitespaceText (node) {
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    if (child.nodeType === 1) {
+      if (!hasOnlyWhitespaceText(child)) return false
+    } else if (child.nodeType === 3 || child.nodeType === 4) {
+      if (!/^\s*$/.test(child.data)) return false
+    }
+  }
+  return true
 }
 
 function flankingWhitespace (node, options) {
