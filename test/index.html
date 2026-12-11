@@ -430,6 +430,32 @@ def a_fenced_code block; end
 44.  Ordered list item 44</pre>
 </div>
 
+<div class="case" data-name="ol reversed">
+  <div class="input">
+    <ol reversed>
+      <li>Ordered list item 3</li>
+      <li>Ordered list item 2</li>
+      <li>Ordered list item 1</li>
+    </ol>
+  </div>
+  <pre class="expected">3.  Ordered list item 3
+2.  Ordered list item 2
+1.  Ordered list item 1</pre>
+</div>
+
+<div class="case" data-name="ol reversed with start">
+  <div class="input">
+    <ol reversed start="42">
+      <li>Ordered list item 42</li>
+      <li>Ordered list item 41</li>
+      <li>Ordered list item 40</li>
+    </ol>
+  </div>
+  <pre class="expected">42.  Ordered list item 42
+41.  Ordered list item 41
+40.  Ordered list item 40</pre>
+</div>
+
 <div class="case" data-name="ol with content">
   <div class="input">
     <ol start="42">

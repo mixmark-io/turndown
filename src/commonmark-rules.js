@@ -65,8 +65,17 @@ rules.listItem = {
     const parent = node.parentNode
     if (parent.nodeName === 'OL') {
       const start = parent.getAttribute('start')
-      const index = Array.prototype.indexOf.call(parent.children, node)
-      prefix = (start ? Number(start) + index : index + 1) + '.  '
+      if (parent.getAttribute('reversed') !== null) {
+        const items = Array.prototype.filter.call(
+          parent.children,
+          function (child) { return child.nodeName === 'LI' }
+        )
+        const index = items.indexOf(node)
+        prefix = (start ? Number(start) - index : items.length - index) + '.  '
+      } else {
+        const index = Array.prototype.indexOf.call(parent.children, node)
+        prefix = (start ? Number(start) + index : index + 1) + '.  '
+      }
     }
     const isParagraph = /\n$/.test(content)
     content = trimNewlines(content) + (isParagraph ? '\n' : '')
