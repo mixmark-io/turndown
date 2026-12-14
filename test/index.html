@@ -314,6 +314,26 @@ end</code></pre></div>
     end</pre>
 </div>
 
+<div class="case" data-name="pre/code block surrounded by whitespace">
+  <div class="input"><pre>
+    <code>def code_block
+  # 42 &lt; 9001
+  "Hello world!"
+end</code>
+</pre></div>
+
+  <pre class="expected">    def code_block
+      # 42 < 9001
+      "Hello world!"
+    end</pre>
+</div>
+
+<div class="case" data-name="pre/code block inside an inline element">
+  <div class="input"><span><pre>   <code>def code_block; end</code></pre></span></div>
+
+  <pre class="expected">    def code_block; end</pre>
+</div>
+
 <div class="case" data-name="multiple pre/code blocks">
   <div class="input"><pre><code>def first_code_block
   # 42 &lt; 9001
@@ -362,6 +382,22 @@ removed</code></pre></div></div>
   <div class="input">
     <pre><code>def a_fenced_code block; end</code></pre>
   </div>
+  <pre class="expected">```
+def a_fenced_code block; end
+```</pre>
+</div>
+
+<div class="case" data-name="fenced pre/code block surrounded by whitespace" data-options='{"codeBlockStyle": "fenced"}'>
+  <div class="input">
+    <pre>  <code>def a_fenced_code block; end</code>  </pre>
+  </div>
+  <pre class="expected">```
+def a_fenced_code block; end
+```</pre>
+</div>
+
+<div class="case" data-name="fenced pre/code block inside an inline element" data-options='{"codeBlockStyle": "fenced"}'>
+  <div class="input"><span><pre>   <code>def a_fenced_code block; end</code></pre></span></div>
   <pre class="expected">```
 def a_fenced_code block; end
 ```</pre>

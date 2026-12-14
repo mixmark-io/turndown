@@ -2,6 +2,23 @@ import { escapeMarkdown, repeat, trimNewlines } from './utilities'
 
 const rules = {}
 
+/**
+ * Return the <code> element of a <pre> block, if the block contains one and
+ * nothing but whitespace besides it.
+ */
+function codeBlockChild (node) {
+  const code = node.firstElementChild
+  if (!code || code.nodeName !== 'CODE') return null
+
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    if (child === code) continue
+    // Text nodes around the <code> element are ignored if they are blank,
+    // anything else means the block is not just a code block
+    if (child.nodeType !== 3 || /\S/.test(child.nodeValue)) return null
+  }
+  return code
+}
+
 rules.paragraph = {
   filter: 'p',
 
@@ -82,15 +99,14 @@ rules.indentedCodeBlock = {
     return (
       options.codeBlockStyle === 'indented' &&
       node.nodeName === 'PRE' &&
-      node.firstChild &&
-      node.firstChild.nodeName === 'CODE'
+      codeBlockChild(node) !== null
     )
   },
 
   replacement: function (content, node, options) {
     return (
       '\n\n    ' +
-      node.firstChild.textContent.replace(/\n/g, '\n    ') +
+      codeBlockChild(node).textContent.replace(/\n/g, '\n    ') +
       '\n\n'
     )
   }
@@ -101,15 +117,15 @@ rules.fencedCodeBlock = {
     return (
       options.codeBlockStyle === 'fenced' &&
       node.nodeName === 'PRE' &&
-      node.firstChild &&
-      node.firstChild.nodeName === 'CODE'
+      codeBlockChild(node) !== null
     )
   },
 
   replacement: function (content, node, options) {
-    const className = node.firstChild.getAttribute('class') || ''
+    const codeElement = codeBlockChild(node)
+    const className = codeElement.getAttribute('class') || ''
     const language = (className.match(/language-(\S+)/) || [null, ''])[1]
-    const code = node.firstChild.textContent
+    const code = codeElement.textContent
 
     const fenceChar = options.fence.charAt(0)
     let fenceSize = 3

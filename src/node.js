@@ -23,7 +23,7 @@ function flankingWhitespace (node, options) {
     return { leading: '', trailing: '' }
   }
 
-  const edges = edgeWhitespace(node.textContent)
+  const edges = edgeWhitespace(flankingText(node))
 
   // abandon leading ASCII WS if left-flanked by ASCII WS
   if (edges.leadingAscii && isFlankedByWhitespace('left', node, options)) {
@@ -36,6 +36,20 @@ function flankingWhitespace (node, options) {
   }
 
   return { leading: edges.leading, trailing: edges.trailing }
+}
+
+function flankingText (node) {
+  // Whitespace inside a <pre> block belongs to that block, not to the inline
+  // element that happens to contain it
+  let text = ''
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    if (child.nodeType === 3) {
+      text += child.nodeValue
+    } else if (child.nodeType === 1 && child.nodeName !== 'PRE') {
+      text += flankingText(child)
+    }
+  }
+  return text
 }
 
 function edgeWhitespace (string) {
