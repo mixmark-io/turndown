@@ -281,6 +281,27 @@ link")</pre>
 [1]: &lt;http://example.com/foo bar&gt;</pre>
 </div>
 
+<div class="case" data-name="shortcut references with conflicting destinations" data-options='{"linkStyle": "referenced", "linkReferenceStyle": "shortcut"}'>
+  <div class="input"><a href="/first">Link</a> <a href="/second">Link</a></div>
+  <pre class="expected">[Link] [Link](/second)
+
+[Link]: /first</pre>
+</div>
+
+<div class="case" data-name="collapsed references with conflicting titles" data-options='{"linkStyle": "referenced", "linkReferenceStyle": "collapsed"}'>
+  <div class="input"><a href="/page" title="One">Link</a> <a href="/page" title="Two">LINK</a></div>
+  <pre class="expected">[Link][] [LINK](/page "Two")
+
+[Link]: /page "One"</pre>
+</div>
+
+<div class="case" data-name="adjacent shortcut references with conflicting destinations" data-options='{"linkStyle": "referenced", "linkReferenceStyle": "shortcut"}'>
+  <div class="input"><a href="/first">Link</a><a href="/second">Link</a></div>
+  <pre class="expected">[Link][][Link](/second)
+
+[Link]: /first</pre>
+</div>
+
 <div class="case" data-name="a reference with collapsed style" data-options='{"linkStyle": "referenced", "linkReferenceStyle": "collapsed"}'>
   <div class="input"><a href="http://example.com">Reference link with collapsed style</a></div>
   <pre class="expected">[Reference link with collapsed style][]

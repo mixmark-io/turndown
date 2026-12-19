@@ -173,7 +173,24 @@ rules.referenceLink = {
     let replacement
     let reference
 
-    switch (options.linkReferenceStyle) {
+    let style = options.linkReferenceStyle
+    if (style === 'shortcut' || style === 'collapsed') {
+      // Markdown uses the first definition for each normalized label.
+      const label = content.trim().replace(/\s+/g, ' ').toLowerCase().toUpperCase()
+      const targets = this.references.targets || (this.references.targets = Object.create(null))
+      const target = href + title
+      if (targets[label] && targets[label] !== target) {
+        return rules.inlineLink.replacement(content, node)
+      }
+      targets[label] = target
+
+      // Otherwise an adjacent link can be consumed as the shortcut's label.
+      if (style === 'shortcut' && node.nextSibling && node.nextSibling.nodeName === 'A') {
+        style = 'collapsed'
+      }
+    }
+
+    switch (style) {
       case 'collapsed':
         replacement = '[' + content + '][]'
         reference = '[' + content + ']: ' + href + title
