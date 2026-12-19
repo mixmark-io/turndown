@@ -77,6 +77,20 @@ rules.listItem = {
   }
 }
 
+function extractCodeText (node) {
+  let text = ''
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    if (child.nodeType === 3) {
+      text += child.nodeValue
+    } else if (child.nodeName === 'BR') {
+      text += '\n'
+    } else if (child.nodeType === 1) {
+      text += extractCodeText(child)
+    }
+  }
+  return text
+}
+
 rules.indentedCodeBlock = {
   filter: function (node, options) {
     return (
@@ -90,7 +104,7 @@ rules.indentedCodeBlock = {
   replacement: function (content, node, options) {
     return (
       '\n\n    ' +
-      node.firstChild.textContent.replace(/\n/g, '\n    ') +
+      extractCodeText(node.firstChild).replace(/\n/g, '\n    ') +
       '\n\n'
     )
   }
@@ -109,7 +123,7 @@ rules.fencedCodeBlock = {
   replacement: function (content, node, options) {
     const className = node.firstChild.getAttribute('class') || ''
     const language = (className.match(/language-(\S+)/) || [null, ''])[1]
-    const code = node.firstChild.textContent
+    const code = extractCodeText(node.firstChild)
 
     const fenceChar = options.fence.charAt(0)
     let fenceSize = 3
