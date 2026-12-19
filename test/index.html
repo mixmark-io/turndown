@@ -691,6 +691,22 @@ Another div</pre>
   <pre class="expected">    Hello world</pre>
 </div>
 
+<div class="case" data-name="pre/code block with newline as &lt;br&gt; tag">
+  <div class="input"><div><pre><code>First line<br>Second line<br>Third line</code></pre></div></div>
+  <pre class="expected">    First line
+    Second line
+    Third line</pre>
+</div>
+
+<div class="case" data-name="fenced pre/code block with newline as &lt;br&gt; tag" data-options='{"codeBlockStyle": "fenced"}'>
+  <div class="input"><div><pre><code>First line<br>Second line<br>Third line</code></pre></div></div>
+  <pre class="expected">```
+First line
+Second line
+Third line
+```</pre>
+</div>
+
 <div class="case" data-name="leading whitespace in heading">
   <div class="input"><h3>
     h3 with leading whitespace</h3></div>
