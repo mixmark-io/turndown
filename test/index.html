@@ -82,6 +82,21 @@ sit</pre>
   <pre class="expected">`_emphasis_`</pre>
 </div>
 
+<div class="case" data-name="adjacent code elements">
+  <div class="input"><code>foo</code><code>bar</code></div>
+  <pre class="expected">`foobar`</pre>
+</div>
+
+<div class="case" data-name="adjacent code elements with backticks">
+  <div class="input"><p>Use <code>a`</code><code>`b</code> here</p></div>
+  <pre class="expected">Use `a``b` here</pre>
+</div>
+
+<div class="case" data-name="code elements separated by text">
+  <div class="input"><code>foo</code> and <code>bar</code></div>
+  <pre class="expected">`foo` and `bar`</pre>
+</div>
+
 <div class="case" data-name="h1">
   <div class="input"><h1>Level One Heading</h1></div>
   <pre class="expected">Level One Heading
