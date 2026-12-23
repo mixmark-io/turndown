@@ -397,6 +397,24 @@ def a_fenced_code block; end
 ```</pre>
 </div>
 
+<div class="case" data-name="language class after an unrelated class" data-options='{"codeBlockStyle": "fenced"}'>
+  <div class="input">
+    <pre><code class="show-language-label language-python">print(1)</code></pre>
+  </div>
+  <pre class="expected">```python
+print(1)
+```</pre>
+</div>
+
+<div class="case" data-name="language prefix inside another class" data-options='{"codeBlockStyle": "fenced"}'>
+  <div class="input">
+    <pre><code class="show-language-label">plain</code></pre>
+  </div>
+  <pre class="expected">```
+plain
+```</pre>
+</div>
+
 <div class="case" data-name="empty pre does not throw error">
   <div class="input">
     <pre></pre>

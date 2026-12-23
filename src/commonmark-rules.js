@@ -108,7 +108,7 @@ rules.fencedCodeBlock = {
 
   replacement: function (content, node, options) {
     const className = node.firstChild.getAttribute('class') || ''
-    const language = (className.match(/language-(\S+)/) || [null, ''])[1]
+    const language = (className.match(/(?:^|\s)language-(\S+)/) || [null, ''])[1]
     const code = node.firstChild.textContent
 
     const fenceChar = options.fence.charAt(0)
