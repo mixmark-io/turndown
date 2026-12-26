@@ -2,6 +2,17 @@ var test = require('tape').test
 var rewire = require('rewire')
 var turndownModule = rewire('../lib/turndown.cjs')
 
+test('the ES build loads without a CommonJS require', function (t) {
+  var source = require('fs').readFileSync(require.resolve('../lib/turndown.es.js'))
+  t.doesNotThrow(function () {
+    require('child_process').execFileSync(process.execPath, ['--input-type=module'], {
+      cwd: __dirname,
+      input: source
+    })
+  })
+  t.end()
+})
+
 test('edge whitespace detection',function (t) {
   function ews (leadingAscii, leadingNonAscii, trailingNonAscii, trailingAscii) {
     return {
