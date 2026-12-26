@@ -62,6 +62,16 @@ test('#addRule adds the rule', function (t) {
   turndownService.addRule('strikethrough', rule)
 })
 
+test('a custom rule for b does not suppress nested strong', function (t) {
+  t.plan(1)
+  var service = new TurndownService()
+  service.addRule('plainBold', {
+    filter: 'b',
+    replacement: function (content) { return content }
+  })
+  t.equal(service.turndown('<b>a <strong>b</strong> c</b>'), 'a **b** c')
+})
+
 test('#use returns the instance for chaining', function (t) {
   t.plan(1)
   var turndownService = new TurndownService()
