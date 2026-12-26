@@ -183,7 +183,12 @@ function postProcess (output) {
 
 function replacementForNode (node) {
   const rule = this.rules.forNode(node)
+  // Track the matched rule because a plugin can override <b> or <strong>.
+  const isStrong = rule === COMMONMARK_RULES.strong
+  node.isStrong = isStrong || node.parentNode.isStrong
   let content = process.call(this, node).join('')
+  if (isStrong && node.parentNode.isStrong) return content
+
   const whitespace = node.flankingWhitespace
   if (whitespace.leading || whitespace.trailing) content = content.trim()
   return (

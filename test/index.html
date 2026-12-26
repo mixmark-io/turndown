@@ -42,6 +42,16 @@ sit</pre>
   <pre class="expected">**strong element**</pre>
 </div>
 
+<div class="case" data-name="nested strong keeps the inner text bold">
+  <div class="input"><strong>a<strong>b</strong>c</strong></div>
+  <pre class="expected">**abc**</pre>
+</div>
+
+<div class="case" data-name="nested bold through inline elements">
+  <div class="input"><b>Read <span><strong>this <em>first</em></strong></span> please</b> and <strong>that</strong></div>
+  <pre class="expected">**Read this _first_ please** and **that**</pre>
+</div>
+
 <div class="case" data-name="b">
   <div class="input"><b>b element</b></div>
   <pre class="expected">**b element**</pre>
