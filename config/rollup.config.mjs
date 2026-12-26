@@ -9,7 +9,10 @@ export default function (config) {
     output: config.output,
     external: ['@mixmark-io/domino'],
     plugins: [
-      commonjs(),
+      commonjs({
+        // Convert html-parser's Domino require only in the Node ES build.
+        transformMixedEsModules: !config.browser && config.output.format === 'es'
+      }),
       replace({ 'process.browser': JSON.stringify(!!config.browser), preventAssignment: true }),
       resolve(),
       babel({
