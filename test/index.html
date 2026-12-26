@@ -417,6 +417,19 @@ def a_fenced_code block; end
 3.  Ordered list item 3</pre>
 </div>
 
+<div class="case" data-name="ol counts only list items">
+  <div class="input">
+    <ol>
+      <template></template>
+      <li>First</li>
+      <script></script>
+      <li>Second</li>
+    </ol>
+  </div>
+  <pre class="expected">1.  First
+2.  Second</pre>
+</div>
+
 <div class="case" data-name="ol with start">
   <div class="input">
     <ol start="42">

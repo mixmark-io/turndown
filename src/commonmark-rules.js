@@ -65,7 +65,10 @@ rules.listItem = {
     const parent = node.parentNode
     if (parent.nodeName === 'OL') {
       const start = parent.getAttribute('start')
-      const index = Array.prototype.indexOf.call(parent.children, node)
+      let index = 0
+      for (let prev = node.previousElementSibling; prev; prev = prev.previousElementSibling) {
+        if (prev.nodeName === 'LI') index++
+      }
       prefix = (start ? Number(start) + index : index + 1) + '.  '
     }
     const isParagraph = /\n$/.test(content)
