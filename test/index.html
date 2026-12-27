@@ -14,6 +14,16 @@
   <pre class="expected">Lorem ipsum</pre>
 </div>
 
+<div class="case" data-name="literal character references in text">
+  <div class="input"><p>&amp;amp; is an ampersand; &amp;#38; and &amp;#x26; are numeric references.</p></div>
+  <pre class="expected">\&amp;amp; is an ampersand; \&amp;#38; and \&amp;#x26; are numeric references.</pre>
+</div>
+
+<div class="case" data-name="ordinary ampersands and literal references in code">
+  <div class="input"><p>Fish &amp; chips: <code>&amp;amp;</code></p></div>
+  <pre class="expected">Fish &amp; chips: `&amp;amp;`</pre>
+</div>
+
 <div class="case" data-name="multiple ps">
   <div class="input">
     <p>Lorem</p>
@@ -174,6 +184,11 @@ after the break</pre>
 <div class="case" data-name="img with escaped content in alt">
   <div class="input"><img src="logo.png" alt="_img_ *with* [alt]"></div>
   <pre class="expected">![\_img\_ \*with\* \[alt\]](logo.png)</pre>
+</div>
+
+<div class="case" data-name="img with a literal character reference in alt">
+  <div class="input"><img src="logo.png" alt="The &amp;copy; reference"></div>
+  <pre class="expected">![The \&amp;copy; reference](logo.png)</pre>
 </div>
 
 <div class="case" data-name="img with no src">

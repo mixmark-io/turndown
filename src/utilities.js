@@ -106,6 +106,8 @@ function has (node, tagNames) {
 
 const markdownEscapes = [
   [/\\/g, '\\\\'],
+  // Prevent literal character references in HTML text from being decoded again.
+  [/&(?:[a-z][a-z0-9]{1,31}|#[0-9]{1,7}|#x[a-f0-9]{1,6});/gi, '\\$&'],
   [/\*/g, '\\*'],
   [/^-/g, '\\-'],
   [/^\+ /g, '\\+ '],
