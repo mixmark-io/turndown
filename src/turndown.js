@@ -53,8 +53,11 @@ TurndownService.prototype = {
 
     if (input === '') return ''
 
-    const output = process.call(this, new RootNode(input, this.options))
-    return postProcess.call(this, output)
+    // A rule can start another conversion or throw before post-processing.
+    // Keep pending link references local to this document.
+    const references = []
+    const output = process.call(this, new RootNode(input, this.options), references)
+    return postProcess.call(this, output, references)
   },
 
   /**
@@ -133,11 +136,12 @@ TurndownService.prototype = {
  * Reduces a DOM node down to its Markdown string equivalent
  * @private
  * @param {HTMLElement} parentNode The node to convert
+ * @param {Array} references Link definitions for this conversion
  * @returns Accumulator with Markdown representation parts of the node
  * @type Array
  */
 
-function process (parentNode) {
+function process (parentNode, references) {
   const self = this
   return reduce.call(parentNode.childNodes, function (output, node) {
     node = new Node(node, self.options)
@@ -146,7 +150,7 @@ function process (parentNode) {
     if (node.nodeType === 3) {
       replacement = node.isCode ? node.nodeValue : self.escape(node.nodeValue)
     } else if (node.nodeType === 1) {
-      replacement = replacementForNode.call(self, node)
+      replacement = replacementForNode.call(self, node, references)
     }
 
     join(output, replacement)
@@ -158,15 +162,16 @@ function process (parentNode) {
  * Appends strings as each rule requires and trims the output
  * @private
  * @param {Array} output The conversion output accumulator
+ * @param {Array} references Link definitions for this conversion
  * @returns A trimmed version of the ouput
  * @type String
  */
 
-function postProcess (output) {
+function postProcess (output, references) {
   const self = this
   this.rules.forEach(function (rule) {
     if (typeof rule.append === 'function') {
-      join(output, rule.append(self.options))
+      join(output, rule.append(self.options, references))
     }
   })
 
@@ -177,18 +182,19 @@ function postProcess (output) {
  * Converts an element node to its Markdown equivalent
  * @private
  * @param {HTMLElement} node The node to convert
+ * @param {Array} references Link definitions for this conversion
  * @returns A Markdown representation of the node
  * @type String
  */
 
-function replacementForNode (node) {
+function replacementForNode (node, references) {
   const rule = this.rules.forNode(node)
-  let content = process.call(this, node).join('')
+  let content = process.call(this, node, references).join('')
   const whitespace = node.flankingWhitespace
   if (whitespace.leading || whitespace.trailing) content = content.trim()
   return (
     whitespace.leading +
-    rule.replacement(content, node, this.options) +
+    rule.replacement(content, node, this.options, references) +
     whitespace.trailing
   )
 }

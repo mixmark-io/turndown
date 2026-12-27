@@ -166,7 +166,7 @@ rules.referenceLink = {
     )
   },
 
-  replacement: function (content, node, options) {
+  replacement: function (content, node, options, references) {
     const href = escapeLinkDestination(node.getAttribute('href'))
     let title = cleanAttribute(node.getAttribute('title'))
     if (title) title = ' "' + escapeLinkTitle(title) + '"'
@@ -183,24 +183,17 @@ rules.referenceLink = {
         reference = '[' + content + ']: ' + href + title
         break
       default:
-        var id = this.references.length + 1
+        var id = references.length + 1
         replacement = '[' + content + '][' + id + ']'
         reference = '[' + id + ']: ' + href + title
     }
 
-    this.references.push(reference)
+    references.push(reference)
     return replacement
   },
 
-  references: [],
-
-  append: function (options) {
-    let references = ''
-    if (this.references.length) {
-      references = '\n\n' + this.references.join('\n') + '\n\n'
-      this.references = [] // Reset references
-    }
-    return references
+  append: function (options, references) {
+    return references.length ? '\n\n' + references.join('\n') + '\n\n' : ''
   }
 }
 

@@ -33,6 +33,36 @@ test('undefined input', function (t) {
   )
 })
 
+test('a failed conversion does not leave references in the next document', function (t) {
+  t.plan(3)
+  var service = new TurndownService({ linkStyle: 'referenced' })
+  service.addRule('stop', {
+    filter: 'span',
+    replacement: function () { throw new Error('stop') }
+  })
+  t.throws(function () {
+    service.turndown('<a href="/old">old</a><span>stop</span>')
+  }, /stop/)
+  t.equal(new TurndownService().turndown('plain'), 'plain')
+  t.equal(service.turndown('<a href="/new">new</a>'), '[new][1]\n\n[1]: /new')
+})
+
+test('a nested conversion has its own reference numbering', function (t) {
+  t.plan(2)
+  var service = new TurndownService({ linkStyle: 'referenced' })
+  var inner
+  service.addRule('nested', {
+    filter: 'span',
+    replacement: function () {
+      inner = service.turndown('<a href="/inner">inside</a>')
+      return ' and '
+    }
+  })
+  var outer = service.turndown('<a href="/a">A</a><span>nested</span><a href="/b">B</a>')
+  t.equal(inner, '[inside][1]\n\n[1]: /inner')
+  t.equal(outer, '[A][1] and [B][2]\n\n[1]: /a\n[2]: /b')
+})
+
 test('#addRule returns the instance', function (t) {
   t.plan(1)
   var turndownService = new TurndownService()
