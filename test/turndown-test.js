@@ -33,6 +33,61 @@ test('undefined input', function (t) {
   )
 })
 
+test('a custom escape already escapes the exclamation mark before a link', function (t) {
+  t.plan(1)
+  var turndownService = new TurndownService()
+  turndownService.escape = function (text) {
+    return text.replace(/!/g, '\\!')
+  }
+  t.equal(turndownService.turndown('Hi!<a href="/docs">Docs</a>'), 'Hi\\![Docs](/docs)')
+})
+
+test('backslashes before a link can span inline elements', function (t) {
+  t.plan(4)
+  var service = new TurndownService()
+  service.escape = function (text) { return text }
+  var link = '<a href="/docs">Docs</a>'
+  t.equal(service.turndown('Hi\\<span>!</span>' + link), 'Hi\\![Docs](/docs)')
+  t.equal(service.turndown('Hi\\<span>!' + link + '</span>'), 'Hi\\![Docs](/docs)')
+  t.equal(service.turndown('Hi\\<span>\\!' + link + '</span>'), 'Hi\\\\\\![Docs](/docs)')
+  t.equal(service.turndown('Hi\\<em>!' + link + '</em>'), 'Hi\\_\\![Docs](/docs)_')
+})
+
+test('a custom rule can supply the backslash before a reference link', function (t) {
+  t.plan(2)
+  var service = new TurndownService({ linkStyle: 'referenced' })
+  service.addRule('kbd', {
+    filter: 'kbd',
+    replacement: function (content, node) { return node.textContent }
+  })
+  var prefix = '<kbd>Hi\\</kbd>'
+  var link = '<a href="/docs">Docs</a>'
+  var expected = 'Hi\\![Docs][1]\n\n[1]: /docs'
+  t.equal(service.turndown(prefix + '<span>!</span>' + link), expected)
+  t.equal(service.turndown(prefix + '<span>!' + link + '</span>'), expected)
+})
+
+test('only a transparent replacement continues a backslash run', function (t) {
+  t.plan(4)
+  var service = new TurndownService()
+  var calls = 0
+  service.addRule('span', {
+    filter: 'span',
+    replacement: function (content, node) {
+      calls++
+      if (node.hasAttribute('data-md')) return node.textContent
+      if (node.hasAttribute('data-bold')) return '**' + content + '**'
+      return content
+    }
+  })
+  var prefix = '<span data-md>Hi\\</span>'
+  var link = '!<a href="/docs">Docs</a>'
+  t.equal(service.turndown(prefix + '<span>' + link + '</span>'), 'Hi\\![Docs](/docs)')
+  t.equal(service.turndown(prefix + '<span data-bold>' + link + '</span>'), 'Hi\\**\\![Docs](/docs)**')
+  t.equal(service.turndown(prefix + '<span><span>' + link + '</span></span>'), 'Hi\\![Docs](/docs)')
+  t.equal(calls, 7)
+})
+
 test('#addRule returns the instance', function (t) {
   t.plan(1)
   var turndownService = new TurndownService()
