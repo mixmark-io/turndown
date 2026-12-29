@@ -67,6 +67,27 @@ test('a custom rule can supply the backslash before a reference link', function 
   t.equal(service.turndown(prefix + '<span>!' + link + '</span>'), expected)
 })
 
+test('only a transparent replacement continues a backslash run', function (t) {
+  t.plan(4)
+  var service = new TurndownService()
+  var calls = 0
+  service.addRule('span', {
+    filter: 'span',
+    replacement: function (content, node) {
+      calls++
+      if (node.hasAttribute('data-md')) return node.textContent
+      if (node.hasAttribute('data-bold')) return '**' + content + '**'
+      return content
+    }
+  })
+  var prefix = '<span data-md>Hi\\</span>'
+  var link = '!<a href="/docs">Docs</a>'
+  t.equal(service.turndown(prefix + '<span>' + link + '</span>'), 'Hi\\![Docs](/docs)')
+  t.equal(service.turndown(prefix + '<span data-bold>' + link + '</span>'), 'Hi\\**\\![Docs](/docs)**')
+  t.equal(service.turndown(prefix + '<span><span>' + link + '</span></span>'), 'Hi\\![Docs](/docs)')
+  t.equal(calls, 7)
+})
+
 test('#addRule returns the instance', function (t) {
   t.plan(1)
   var turndownService = new TurndownService()

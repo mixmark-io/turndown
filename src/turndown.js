@@ -53,8 +53,8 @@ TurndownService.prototype = {
 
     if (input === '') return ''
 
-    const output = process.call(this, new RootNode(input, this.options), 0)
-    return postProcess.call(this, output)
+    const result = process.call(this, new RootNode(input, this.options))
+    return postProcess.call(this, result.output)
   },
 
   /**
@@ -133,46 +133,58 @@ TurndownService.prototype = {
  * Reduces a DOM node down to its Markdown string equivalent
  * @private
  * @param {HTMLElement} parentNode The node to convert
- * @param {Number} backslashes The run of backslashes preceding this content
- * @returns Accumulator with Markdown representation parts of the node
- * @type Array
+ * @returns Output parts and the original backslash count before a leading link marker
+ * @type Object
  */
 
-function process (parentNode, backslashes) {
+function process (parentNode) {
   const self = this
-  let unescapedBang = false
-  return reduce.call(parentNode.childNodes, function (output, node) {
+  let leadingBang = -1
+  const output = reduce.call(parentNode.childNodes, function (output, node) {
     node = new Node(node, self.options)
 
     let replacement = ''
     if (node.nodeType === 3) {
       replacement = node.isCode ? node.nodeValue : self.escape(node.nodeValue)
     } else if (node.nodeType === 1) {
-      replacement = replacementForNode.call(self, node, backslashes)
+      const child = replacementForNode.call(self, node)
+      replacement = child.text
+      if (child.leadingBang >= 0) {
+        const run = precedingBackslashes(output, 0)
+        if (run.atStart) leadingBang = run.count + child.leadingBang
+        // An odd prefix reverses whether the child needed an extra backslash.
+        if (run.count % 2) {
+          replacement = child.leadingBang % 2 ? '\\' + replacement : replacement.slice(1)
+        }
+      }
     }
 
     // A link can turn into an image when joined to a preceding exclamation mark.
-    if (!node.isCode && unescapedBang && replacement.charAt(0) === '[') {
-      const last = output.length - 1
-      output[last] = output[last].slice(0, -1) + '\\!'
-    }
-
-    if (replacement) {
-      const bang = replacement.charAt(replacement.length - 1) === '!'
-      const run = trailingBackslashes(bang ? replacement.slice(0, -1) : replacement, backslashes)
-      unescapedBang = bang && run % 2 === 0
-      backslashes = bang ? 0 : run
+    const last = output.length - 1
+    if (!node.isCode && replacement.charAt(0) === '[' && last >= 0 && output[last].slice(-1) === '!') {
+      const run = precedingBackslashes(output, 1)
+      if (run.atStart) leadingBang = run.count
+      if (run.count % 2 === 0) output[last] = output[last].slice(0, -1) + '\\!'
     }
 
     join(output, replacement)
     return output
   }, [])
+  return { output, leadingBang }
 }
 
-function trailingBackslashes (text, previous) {
-  let start = text.length
-  while (text.charAt(start - 1) === '\\') start--
-  return start === 0 ? previous + text.length : text.length - start
+// A run can span several output parts. Skip the final ! if it is in the output.
+function precedingBackslashes (output, skip) {
+  let count = 0
+  for (let i = output.length - 1; i >= 0; i--) {
+    const text = output[i]
+    for (let j = text.length - skip - 1; j >= 0; j--) {
+      if (text.charAt(j) !== '\\') return { count, atStart: false }
+      count++
+    }
+    skip = 0
+  }
+  return { count, atStart: true }
 }
 
 /**
@@ -198,23 +210,28 @@ function postProcess (output) {
  * Converts an element node to its Markdown equivalent
  * @private
  * @param {HTMLElement} node The node to convert
- * @param {Number} backslashes The run of backslashes preceding this node
- * @returns A Markdown representation of the node
- * @type String
+ * @returns The replacement text and any leading link marker it preserves
+ * @type Object
  */
 
-function replacementForNode (node, backslashes) {
+function replacementForNode (node) {
   const rule = this.rules.forNode(node)
   const whitespace = node.flankingWhitespace
-  // Plain inline wrappers continue the run. A block or formatting delimiter breaks it.
-  const inline = rule === this.rules.defaultRule && !node.isBlock && !whitespace.leading
-  let content = process.call(this, node, inline ? backslashes : 0).join('')
+  const result = process.call(this, node)
+  let content = result.output.join('')
   if (whitespace.leading || whitespace.trailing) content = content.trim()
-  return (
+  const text = (
     whitespace.leading +
     rule.replacement(content, node, this.options) +
     whitespace.trailing
   )
+  // A custom rule may pass content through or introduce a formatting delimiter.
+  let leadingBang = result.leadingBang
+  if (leadingBang >= 0) {
+    const prefix = content.slice(0, content.indexOf('[') + 1)
+    if (text.slice(0, prefix.length) !== prefix) leadingBang = -1
+  }
+  return { text, leadingBang }
 }
 
 /**
