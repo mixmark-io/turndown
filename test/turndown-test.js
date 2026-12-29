@@ -33,6 +33,15 @@ test('undefined input', function (t) {
   )
 })
 
+test('a custom escape already escapes the exclamation mark before a link', function (t) {
+  t.plan(1)
+  var turndownService = new TurndownService()
+  turndownService.escape = function (text) {
+    return text.replace(/!/g, '\\!')
+  }
+  t.equal(turndownService.turndown('Hi!<a href="/docs">Docs</a>'), 'Hi\\![Docs](/docs)')
+})
+
 test('#addRule returns the instance', function (t) {
   t.plan(1)
   var turndownService = new TurndownService()

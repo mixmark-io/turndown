@@ -149,9 +149,25 @@ function process (parentNode) {
       replacement = replacementForNode.call(self, node)
     }
 
+    // A link can turn into an image when joined to a preceding exclamation mark.
+    if (!node.isCode && replacement.charAt(0) === '[' && output.length) {
+      const last = output.length - 1
+      output[last] = escapeImageMarker(output[last])
+    }
+
     join(output, replacement)
     return output
   }, [])
+}
+
+function escapeImageMarker (text) {
+  const bang = text.length - 1
+  if (text.charAt(bang) !== '!') return text
+
+  // A custom escape function may have already escaped the exclamation mark.
+  let backslashes = 0
+  while (text.charAt(bang - backslashes - 1) === '\\') backslashes++
+  return backslashes % 2 ? text : text.slice(0, bang) + '\\!'
 }
 
 /**
