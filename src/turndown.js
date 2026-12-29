@@ -53,7 +53,7 @@ TurndownService.prototype = {
 
     if (input === '') return ''
 
-    const output = process.call(this, new RootNode(input, this.options))
+    const output = process.call(this, new RootNode(input, this.options), 0)
     return postProcess.call(this, output)
   },
 
@@ -133,12 +133,14 @@ TurndownService.prototype = {
  * Reduces a DOM node down to its Markdown string equivalent
  * @private
  * @param {HTMLElement} parentNode The node to convert
+ * @param {Number} backslashes The run of backslashes preceding this content
  * @returns Accumulator with Markdown representation parts of the node
  * @type Array
  */
 
-function process (parentNode) {
+function process (parentNode, backslashes) {
   const self = this
+  let unescapedBang = false
   return reduce.call(parentNode.childNodes, function (output, node) {
     node = new Node(node, self.options)
 
@@ -146,13 +148,20 @@ function process (parentNode) {
     if (node.nodeType === 3) {
       replacement = node.isCode ? node.nodeValue : self.escape(node.nodeValue)
     } else if (node.nodeType === 1) {
-      replacement = replacementForNode.call(self, node)
+      replacement = replacementForNode.call(self, node, backslashes)
     }
 
     // A link can turn into an image when joined to a preceding exclamation mark.
-    if (!node.isCode && replacement.charAt(0) === '[' && output.length) {
+    if (!node.isCode && unescapedBang && replacement.charAt(0) === '[') {
       const last = output.length - 1
-      output[last] = escapeImageMarker(output[last])
+      output[last] = output[last].slice(0, -1) + '\\!'
+    }
+
+    if (replacement) {
+      const bang = replacement.charAt(replacement.length - 1) === '!'
+      const run = trailingBackslashes(bang ? replacement.slice(0, -1) : replacement, backslashes)
+      unescapedBang = bang && run % 2 === 0
+      backslashes = bang ? 0 : run
     }
 
     join(output, replacement)
@@ -160,14 +169,10 @@ function process (parentNode) {
   }, [])
 }
 
-function escapeImageMarker (text) {
-  const bang = text.length - 1
-  if (text.charAt(bang) !== '!') return text
-
-  // A custom escape function may have already escaped the exclamation mark.
-  let backslashes = 0
-  while (text.charAt(bang - backslashes - 1) === '\\') backslashes++
-  return backslashes % 2 ? text : text.slice(0, bang) + '\\!'
+function trailingBackslashes (text, previous) {
+  let start = text.length
+  while (text.charAt(start - 1) === '\\') start--
+  return start === 0 ? previous + text.length : text.length - start
 }
 
 /**
@@ -193,14 +198,17 @@ function postProcess (output) {
  * Converts an element node to its Markdown equivalent
  * @private
  * @param {HTMLElement} node The node to convert
+ * @param {Number} backslashes The run of backslashes preceding this node
  * @returns A Markdown representation of the node
  * @type String
  */
 
-function replacementForNode (node) {
+function replacementForNode (node, backslashes) {
   const rule = this.rules.forNode(node)
-  let content = process.call(this, node).join('')
   const whitespace = node.flankingWhitespace
+  // Plain inline wrappers continue the run. A block or formatting delimiter breaks it.
+  const inline = rule === this.rules.defaultRule && !node.isBlock && !whitespace.leading
+  let content = process.call(this, node, inline ? backslashes : 0).join('')
   if (whitespace.leading || whitespace.trailing) content = content.trim()
   return (
     whitespace.leading +
