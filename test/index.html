@@ -397,6 +397,33 @@ def a_fenced_code block; end
 ```</pre>
 </div>
 
+<div class="case" data-name="custom language prefix" data-options='{"codeBlockStyle": "fenced", "codeBlockLanguagePrefix": "lang-"}'>
+  <div class="input">
+    <pre><code class="highlight language-ruby lang- lang-js">foo()</code></pre>
+  </div>
+  <pre class="expected">```js
+foo()
+```</pre>
+</div>
+
+<div class="case" data-name="custom language prefix is literal" data-options='{"codeBlockStyle": "fenced", "codeBlockLanguagePrefix": "lang."}'>
+  <div class="input">
+    <pre><code class="langXcs lang.c++">foo()</code></pre>
+  </div>
+  <pre class="expected">```c++
+foo()
+```</pre>
+</div>
+
+<div class="case" data-name="custom language prefix is opt-in" data-options='{"codeBlockStyle": "fenced"}'>
+  <div class="input">
+    <pre><code class="lang-js">foo()</code></pre>
+  </div>
+  <pre class="expected">```
+foo()
+```</pre>
+</div>
+
 <div class="case" data-name="empty pre does not throw error">
   <div class="input">
     <pre></pre>

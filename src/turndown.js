@@ -15,6 +15,7 @@ export default function TurndownService (options) {
     bulletListMarker: '*',
     codeBlockStyle: 'indented',
     fence: '```',
+    codeBlockLanguagePrefix: null,
     emDelimiter: '_',
     strongDelimiter: '**',
     linkStyle: 'inlined',
