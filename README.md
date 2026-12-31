@@ -55,6 +55,7 @@ var turndownService = new TurndownService({ option: 'value' })
 | `bulletListMarker`    | `-`, `+`, or `*` | `*` |
 | `codeBlockStyle`      | `indented` or `fenced` | `indented` |
 | `fence`               | ` ``` ` or `~~~` | ` ``` ` |
+| `codeBlockLanguagePrefix` | A literal class prefix for fenced code blocks, e.g. `lang-` to read `lang-js` as `js`. Set this to override the default `language-` detection. | `null` |
 | `emDelimiter`         | `_` or `*` | `_` |
 | `strongDelimiter`     | `**` or `__` | `**` |
 | `linkStyle`           | `inlined` or `referenced` | `inlined` |

@@ -96,6 +96,19 @@ rules.indentedCodeBlock = {
   }
 }
 
+function codeBlockLanguage (className, prefix) {
+  if (!prefix) return (className.match(/language-(\S+)/) || [null, ''])[1]
+
+  const classes = className.split(/\s+/)
+  for (let i = 0; i < classes.length; i++) {
+    const name = classes[i]
+    if (name.indexOf(prefix) === 0 && name.length > prefix.length) {
+      return name.slice(prefix.length)
+    }
+  }
+  return ''
+}
+
 rules.fencedCodeBlock = {
   filter: function (node, options) {
     return (
@@ -108,7 +121,7 @@ rules.fencedCodeBlock = {
 
   replacement: function (content, node, options) {
     const className = node.firstChild.getAttribute('class') || ''
-    const language = (className.match(/language-(\S+)/) || [null, ''])[1]
+    const language = codeBlockLanguage(className, options.codeBlockLanguagePrefix)
     const code = node.firstChild.textContent
 
     const fenceChar = options.fence.charAt(0)
