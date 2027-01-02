@@ -30,6 +30,8 @@ rules.heading = {
         '\n\n' + content + '\n' + underline + '\n\n'
       )
     } else {
+      // Escape a trailing hash run so it is not parsed as an ATX closing sequence.
+      content = content.replace(/(^|[ \t])(#+)$/, '$1\\$2')
       return '\n\n' + repeat('#', hLevel) + ' ' + content + '\n\n'
     }
   }

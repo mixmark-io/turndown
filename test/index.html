@@ -119,6 +119,21 @@ sit</pre>
   <pre class="expected">### Level Three Heading</pre>
 </div>
 
+<div class="case" data-name="ATX heading ending in a literal hash">
+  <div class="input"><h3>Issue #</h3></div>
+  <pre class="expected">### Issue \#</pre>
+</div>
+
+<div class="case" data-name="ATX heading containing only hashes" data-options='{"headingStyle":"atx"}'>
+  <div class="input"><h1>###</h1></div>
+  <pre class="expected"># \###</pre>
+</div>
+
+<div class="case" data-name="ATX heading ending in a hash within a word">
+  <div class="input"><h3>C#</h3></div>
+  <pre class="expected">### C#</pre>
+</div>
+
 <div class="case" data-name="heading with child">
   <div class="input"><h4>Level Four Heading with <code>child</code></h4></div>
   <pre class="expected">#### Level Four Heading with `child`</pre>
